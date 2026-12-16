@@ -71,35 +71,6 @@ local function GetDelta(LastClientTime)
 end
 
 local function GetPressure()
-    -- -- Clear the old slot just incase
-    -- BwBEX.pressureSlot = nil
-
-    -- if player:isLoaded() and BwBEX.BwB and BwBEX.PlayerAlive then
-    --     local NBTAttribs = player:getNbt().Attributes
-    --     local AttributeName = "better_with_blimps:inflated_attribute"
-
-    --     local function FetchNBTSlot()
-    --         for i,v in pairs(NBTAttribs) do
-    --             if NBTAttribs[i].Name == AttributeName then
-    --                 BwBEX.pressureSlot = i -- this search should only be needed once
-    --                 break
-    --             end
-    --         end
-
-    --         return BwBEX.pressureSlot
-    --     end
-
-    --     local Value = NBTAttribs[FetchNBTSlot()].Base
-
-    --     if not type(Value) == "number" or not Value then
-    --         Value = 0
-    --     end
-
-    --     return Value
-    -- end
-
-    -- return 0
-
     BwBEX.pressureSlot = nil
 
     if player:isLoaded() and player:isAlive() then
@@ -194,26 +165,31 @@ local function CheckForStatus(requested)
 end
 
 -- Main loop
+local APITick = 0
 if BwBEX.BwB then
     function events.tick()
-        -- why do i have to check if the player is LOADED ALL THE TIME!!!!!!
-        if player:isLoaded() then
-            -- Pressure slot check that must be done for some reason
-            if player:isAlive() ~= BwBEX.PlayerAlive then
-                -- on the last tick, we were dead, but now we're alive
-                BwBEX.pressureSlot = nil
+        if APITick % 5 == 1 then
+            -- why do i have to check if the player is LOADED ALL THE TIME!!!!!!
+            if player:isLoaded() then
+                -- Pressure slot check that must be done for some reason
+                if player:isAlive() ~= BwBEX.PlayerAlive then
+                    -- on the last tick, we were dead, but now we're alive
+                    BwBEX.pressureSlot = nil
+                end
+                BwBEX.PlayerAlive = player:isAlive()
             end
-            BwBEX.PlayerAlive = player:isAlive()
-        end
-        
-        -- Paused check
-        BwBEX.paused = client:isPaused() and #world:getPlayers() < 2 and host:isHost()
+            
+            -- Paused check
+            BwBEX.paused = client:isPaused() and #world:getPlayers() < 2 and host:isHost()
 
-        if not BwBEX.paused and BwBEX.PlayerAlive then -- the amount of CHECKS i have to run!
-            -- BwBEX.pressure = GetPressure()
-            GetPressure()
-            BwBEX.currentStatuses = host:getStatusEffects()
+            if not BwBEX.paused and BwBEX.PlayerAlive then -- the amount of CHECKS i have to run!
+                -- BwBEX.pressure = GetPressure()
+                GetPressure()
+                BwBEX.currentStatuses = host:getStatusEffects()
+            end
         end
+
+        APITick = APITick + 1
     end
 end
 
